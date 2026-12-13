@@ -1,6 +1,9 @@
 import asyncio
 import logging
 import os
+import secrets
+from aiohttp import web
+from aiogram.types import Update
 from dotenv import load_dotenv
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart, Command
@@ -32,14 +35,6 @@ def owner(uid):
 
 def kb(rows):
     return InlineKeyboardMarkup(inline_keyboard=rows)
-
-def home_kb(is_owner=False):
-    rows = [[InlineKeyboardButton(text="🛍 Каталог", callback_data="catalog")],
-            [InlineKeyboardButton(text="📦 Мои заказы", callback_data="myorders")],
-            [InlineKeyboardButton(text="ℹ️ Поддержка", callback_data="support")]]
-    if is_owner(is_owner) if False else False:
-        pass
-    return kb(rows)
 
 def main_menu(uid):
     rows = [[InlineKeyboardButton(text="🛍 Каталог", callback_data="catalog")],
@@ -235,10 +230,39 @@ async def stats(c: CallbackQuery):
 async def main():
     if not TOKEN:
         raise RuntimeError("Установите BOT_TOKEN в переменных окружения.")
+    external_url = os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
+    if not external_url:
+        raise RuntimeError("RENDER_EXTERNAL_URL не задан. Запустите сервис на Render.")
     bot = Bot(TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     me = await bot.get_me()
-    logging.info("MURRLEY SHOP запущен: @%s", me.username)
-    await dp.start_polling(bot)
+    secret = secrets.token_urlsafe(32)
+    await bot.set_webhook(f"{external_url}/telegram/webhook", secret_token=secret)
+    logging.info("MURRLEY SHOP запущен как @%s; webhook установлен", me.username)
+
+    async def health(_request):
+        return web.Response(text="MURRLEY SHOP is running")
+
+    async def telegram_webhook(request):
+        if request.headers.get("X-Telegram-Bot-Api-Secret-Token") != secret:
+            return web.Response(status=403, text="Forbidden")
+        payload = await request.json()
+        update = Update.model_validate(payload, context={"bot": bot})
+        await dp.feed_update(bot, update)
+        return web.Response(text="ok")
+
+    app = web.Application()
+    app.router.add_get("/", health)
+    app.router.add_post("/telegram/webhook", telegram_webhook)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", int(os.getenv("PORT", "10000")))
+    await site.start()
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await bot.delete_webhook()
+        await runner.cleanup()
+        await bot.session.close()
 
 if __name__ == "__main__":
     asyncio.run(main())
