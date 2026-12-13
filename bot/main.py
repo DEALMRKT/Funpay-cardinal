@@ -29,6 +29,7 @@ class AddProduct(StatesGroup):
 
 class OrderFlow(StatesGroup):
     comment = State()
+    proof = State()
 
 def owner(uid):
     return uid == OWNER_ID
@@ -122,10 +123,36 @@ async def order_finish(m: Message, state: FSMContext, bot: Bot):
                   [InlineKeyboardButton(text="❌ Отменить", callback_data=f"status:{oid}:Отменён")]])
     try:
         await bot.send_message(OWNER_ID, notice, reply_markup=actions)
-        await m.answer(f"✅ Заказ #{oid} создан! Владелец получил уведомление.", reply_markup=main_menu(m.from_user.id))
+        payment_details = os.getenv("PAYMENT_DETAILS", "").strip()
+        if payment_details:
+            await m.answer(
+                f"✅ Заказ #{oid} создан!\n\n💳 <b>Оплата переводом</b>\nПереведите сумму {p['price']:g} {CURRENCY} по реквизитам:\n<code>{payment_details}</code>\n\nПосле перевода отправьте сюда фото или скриншот подтверждения. Не отправляйте PIN, CVV/CVC или коды из SMS.",
+                reply_markup=main_menu(m.from_user.id)
+            )
+            await state.update_data(order_id=oid)
+            await state.set_state(OrderFlow.proof)
+        else:
+            await m.answer(f"✅ Заказ #{oid} создан! Владелец получил уведомление. Реквизиты оплаты пока не настроены.", reply_markup=main_menu(m.from_user.id))
+            await state.clear()
     except Exception:
         await m.answer(f"Заказ #{oid} сохранён, но уведомление не доставлено. Владелец должен открыть бота и нажать /start.")
+        await state.clear()
+
+@dp.message(OrderFlow.proof, F.photo)
+async def payment_proof(m: Message, state: FSMContext, bot: Bot):
+    data = await state.get_data()
+    oid = data.get("order_id")
+    caption = f"🧾 <b>Подтверждение оплаты заказа #{oid}</b>\nПокупатель: {m.from_user.full_name}\nID: <code>{m.from_user.id}</code>"
+    try:
+        await bot.send_photo(OWNER_ID, m.photo[-1].file_id, caption=caption)
+        await m.answer("✅ Подтверждение отправлено владельцу. Дождитесь проверки оплаты.")
+    except Exception:
+        await m.answer("Не удалось отправить подтверждение. Попробуйте позже.")
     await state.clear()
+
+@dp.message(OrderFlow.proof)
+async def payment_proof_hint(m: Message):
+    await m.answer("Отправьте подтверждение оплаты именно фотографией или скриншотом. Не присылайте PIN, CVV/CVC или SMS-коды.")
 
 @dp.callback_query(F.data.startswith("status:"))
 async def status(c: CallbackQuery, bot: Bot):
