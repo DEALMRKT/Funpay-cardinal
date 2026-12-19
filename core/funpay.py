@@ -113,10 +113,15 @@ async def send_funpay_chat_message(chat_id: str, message: str):
     global _DASHBOARD_CACHE
     client, account = await _load_account()
     result = await account.send_message(chat_id, message)
-    if result.message_id is None:
-        raise RuntimeError("FunPay не подтвердил отправку сообщения. Проверь диалог на FunPay.")
+    message_id = result.message_id
+    if message_id is None:
+        history = await account.get_chat_history(chat_id)
+        match = next((item for item in reversed(history) if item.text == message and not item.is_incoming), None)
+        if match is None:
+            raise RuntimeError("FunPay не подтвердил отправку сообщения. Проверь диалог на FunPay.")
+        message_id = match.id
     _DASHBOARD_CACHE = None
-    return {"ok": True, "chat_id": str(result.chat_id), "message_id": result.message_id}
+    return {"ok": True, "chat_id": str(result.chat_id), "message_id": message_id}
 
 async def get_funpay_order(order_id: str):
     client, account = await _load_account()
