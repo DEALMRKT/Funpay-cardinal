@@ -1,0 +1,7 @@
+{
+  "name": "demo",
+  "title": "Демонстрационный модуль",
+  "description": "Пример структуры плагина для Cardinal X.",
+  "version": "1.0.0",
+  "enabled": true
+}

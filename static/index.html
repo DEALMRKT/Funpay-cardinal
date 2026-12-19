@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018"><title>Cardinal X — Control Center</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="ambient a1"></div><div class="ambient a2"></div>
+<div class="login-wrap" id="login">
+  <div class="login-card">
+    <div class="brand-mark">CX</div><div class="eyebrow">CONTROL CENTER · 2026</div>
+    <h1>Cardinal <span>X</span></h1><p class="muted">Твоя система управления FunPay-инструментами</p>
+    <form id="login-form"><label>Пароль администратора</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required><button class="primary" type="submit">Войти в панель <b>↗</b></button></form>
+    <div class="hint" id="login-hint">Доступ только владельцу системы</div>
+  </div>
+</div>
+<div class="app hidden" id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark small">CX</div><div><b>Cardinal X</b><small>CONTROL CENTER</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav active" data-tab="overview"><span>◫</span> Обзор</button>
+    <button class="nav" data-tab="plugins"><span>▦</span> Плагины <em id="plugin-count">0</em></button>
+    <button class="nav" data-tab="integration"><span>⌘</span> Интеграции</button>
+    <div class="side-bottom"><div class="owner"><div class="avatar">A</div><div><b>Administrator</b><small>Владелец</small></div><i class="online"></i></div><button id="logout" class="logout">↪ Выйти</button></div>
+  </aside>
+  <main class="main">
+    <header><div><div class="eyebrow">CARDINAL X / DASHBOARD</div><h2 id="page-title">Обзор системы</h2></div><div class="head-right"><span class="live"><i></i> SYSTEM ONLINE</span><button class="icon-btn" id="refresh" title="Обновить">↻</button></div></header>
+    <section class="page" id="overview">
+      <div class="hero"><div><div class="eyebrow">YOUR CONTROL HUB</div><h1>Всё под <span>контролем.</span></h1><p>Управляй интеграциями, расширяй возможности плагинами и следи за состоянием системы в одном месте.</p></div><div class="hero-orb"><div class="orb-core">CX</div></div><div class="hero-grid"></div></div>
+      <div class="stats">
+        <article class="stat"><div class="stat-top"><span>ПЛАГИНЫ</span><b>▦</b></div><strong id="stat-plugins">—</strong><small>Активных модулей</small></article>
+        <article class="stat"><div class="stat-top"><span>FUNPAY</span><b>⌁</b></div><strong id="stat-funpay">—</strong><small id="stat-funpay-sub">Статус интеграции</small></article>
+        <article class="stat"><div class="stat-top"><span>TELEGRAM</span><b>◉</b></div><strong id="stat-telegram">—</strong><small>Бот управления</small></article>
+      </div>
+      <div class="section-head"><div><div class="eyebrow">SYSTEM HEALTH</div><h3>Состояние компонентов</h3></div><span class="subtle" id="uptime">—</span></div>
+      <div class="component-list">
+        <div class="component"><div class="component-icon">⌘</div><div><b>FunPay integration</b><small id="funpay-detail">Проверка конфигурации</small></div><span class="pill warn" id="funpay-pill">ОЖИДАНИЕ</span></div>
+        <div class="component"><div class="component-icon">➤</div><div><b>Telegram control bot</b><small>Команды владельца и уведомления</small></div><span class="pill" id="telegram-pill">—</span></div>
+        <div class="component"><div class="component-icon">▦</div><div><b>Plugin manager</b><small>Обнаружение и управление модулями</small></div><span class="pill good">РАБОТАЕТ</span></div>
+      </div>
+    </section>
+    <section class="page hidden" id="plugins">
+      <div class="section-head"><div><div class="eyebrow">EXTENSIONS</div><h3>Библиотека плагинов</h3><p class="muted">Модули проекта, их версии и состояние.</p></div><span class="pill good">PLUGIN CORE</span></div>
+      <div class="plugin-grid" id="plugin-grid"></div>
+      <div class="notice">Новый плагин добавляется в каталог <code>plugins/</code> репозитория и активируется после обнаружения системой. Запускай только проверенный код.</div>
+    </section>
+    <section class="page hidden" id="integration">
+      <div class="section-head"><div><div class="eyebrow">CONNECTIONS</div><h3>Интеграции</h3><p class="muted">Состояние подключений и настройки окружения.</p></div></div>
+      <div class="integration-card"><div class="integration-logo">F</div><div class="integration-copy"><h3>FunPay account</h3><p>Golden Key хранится в переменной окружения сервиса и не отображается в панели.</p><span class="pill warn" id="funpay-state">НЕ ПОДКЛЮЧЕНО</span></div></div>
+      <div class="integration-card"><div class="integration-logo tg">➤</div><div class="integration-copy"><h3>Telegram control</h3><p>Бот принимает команды только от ID, указанного в USER_ID.</p><span class="pill" id="tg-state">НЕ НАСТРОЕН</span></div></div>
+      <div class="notice">Для подключения добавь секреты в Render → Environment. Не отправляй Golden Key или токен бота в чат.</div>
+    </section>
+    <footer>Cardinal X <span>Independent control platform · v0.1.0</span></footer>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body></html>

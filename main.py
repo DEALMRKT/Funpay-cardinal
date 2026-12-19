@@ -1,0 +1,87 @@
+import asyncio, hmac, json, os, secrets, time
+from pathlib import Path
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+from core.plugins import PluginManager
+from core.telegram_control import TelegramControl
+from core.funpay import funpay_status
+
+ROOT = Path(__file__).parent
+manager = PluginManager(ROOT / "plugins", ROOT / "data" / "plugins.json")
+bot = TelegramControl(manager)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    manager.discover()
+    bot_task = asyncio.create_task(bot.run())
+    yield
+    bot.stop()
+    bot_task.cancel()
+    try:
+        await bot_task
+    except asyncio.CancelledError:
+        pass
+
+app = FastAPI(title="Cardinal X", version="0.1.0", lifespan=lifespan)
+app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(48), same_site="lax", https_only=True)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+def require_admin(request: Request):
+    if request.session.get("admin") is not True:
+        raise HTTPException(401, "Требуется вход администратора")
+
+@app.get("/")
+async def home():
+    return FileResponse(ROOT / "static" / "index.html")
+
+@app.get("/healthz")
+async def health():
+    return {"ok": True, "service": "cardinal-x"}
+
+@app.post("/api/login")
+async def login(request: Request):
+    body = await request.json()
+    expected = os.getenv("ADMIN_PASSWORD", "")
+    supplied = str(body.get("password", ""))
+    if not expected:
+        raise HTTPException(503, "Добавьте ADMIN_PASSWORD в переменные окружения Render")
+    if not hmac.compare_digest(supplied, expected):
+        raise HTTPException(401, "Неверный пароль")
+    request.session["admin"] = True
+    return {"ok": True}
+
+@app.post("/api/logout")
+async def logout(request: Request):
+    request.session.clear()
+    return {"ok": True}
+
+@app.get("/api/status")
+async def status(request: Request):
+    require_admin(request)
+    return {
+        "service": "Cardinal X",
+        "funpay": funpay_status(),
+        "telegram": {"configured": bool(os.getenv("TG_TOKEN") and os.getenv("USER_ID")), "running": bot.running},
+        "plugins": manager.summary(),
+        "uptime": int(time.monotonic() - STARTED)
+    }
+
+@app.get("/api/plugins")
+async def plugins(request: Request):
+    require_admin(request)
+    return {"plugins": manager.list_plugins()}
+
+@app.post("/api/plugins/{name}/{action}")
+async def plugin_action(name: str, action: str, request: Request):
+    require_admin(request)
+    if action not in ("enable", "disable"):
+        raise HTTPException(400, "Неизвестное действие")
+    try:
+        return manager.set_enabled(name, action == "enable")
+    except KeyError:
+        raise HTTPException(404, "Плагин не найден")
+
+STARTED = time.monotonic()
