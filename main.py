@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from core.plugins import PluginManager
 from core.telegram_control import TelegramControl
-from core.funpay import funpay_status, verify_funpay
+from core.funpay import funpay_status, verify_funpay, get_funpay_dashboard
 
 ROOT = Path(__file__).parent
 manager = PluginManager(ROOT / "plugins", ROOT / "data" / "plugins.json")
@@ -84,7 +84,7 @@ async def check_funpay(request: Request):
     require_admin(request)
     return await verify_funpay()
 
-@app.post("/api/telegram/check")
+\n@app.get("/api/funpay/data")\nasync def funpay_data(request: Request):\n    require_admin(request)\n    try:\n        return await get_funpay_dashboard()\n    except RuntimeError as exc:\n        raise HTTPException(503, str(exc))\n    except Exception:\n        raise HTTPException(502, "Не удалось загрузить данные FunPay. Проверь подключение и повтори позже.")\n\n@app.post("/api/telegram/check")
 async def check_telegram(request: Request):
     require_admin(request)
     return await bot.check_connection()
