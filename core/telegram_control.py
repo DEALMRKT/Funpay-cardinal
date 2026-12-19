@@ -86,13 +86,13 @@ class TelegramControl:
         parts = text.split()
         command = parts[0].lower() if parts else ""
         if command in ("/start", "/help"):
-            return "GARIK SHOP\\n/status — состояние\\n/plugins — список плагинов\\n/enable ИМЯ — включить\\n/disable ИМЯ — выключить"
+            return "GARIK SHOP\n/status — состояние\n/plugins — список плагинов\n/enable ИМЯ — включить\n/disable ИМЯ — выключить"
         if command == "/status":
             s = self.plugins.summary()
             return f"GARIK SHOP работает. Плагины: {s['enabled']}/{s['total']} включено."
         if command == "/plugins":
             items = self.plugins.list_plugins()
-            return "\\n".join(f"{'🟢' if p['enabled'] else '⚪'} {p['name']} — {p['title']}" for p in items) or "Плагины не найдены."
+            return "\n".join(f"{'🟢' if p['enabled'] else '⚪'} {p['name']} — {p['title']}" for p in items) or "Плагины не найдены."
         if command in ("/enable", "/disable") and len(parts) == 2:
             try:
                 result = self.plugins.set_enabled(parts[1], command == "/enable")
