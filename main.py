@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
     except asyncio.CancelledError:
         pass
 
-app = FastAPI(title="GARIK SHOP", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="GARIK SHOP", version="0.4.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(48), same_site="lax", https_only=True)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -64,7 +64,17 @@ async def status(request: Request):
     return {
         "service": "GARIK SHOP",
         "funpay": funpay_status(),
-        "telegram": {"configured": bool(os.getenv("TG_TOKEN") and os.getenv("USER_ID")), "running": bot.running},
+        "telegram": {
+            "configured": bool(os.getenv("TG_TOKEN") and os.getenv("USER_ID")),
+            "running": bot.running,
+            "verified": bool(bot.last_check and bot.last_check.get("verified")),
+            "username": (bot.last_check or {}).get("username"),
+            "message": (bot.last_check or {}).get("message", "Добавь TG_TOKEN и USER_ID в Render Environment.")
+        },
+        "security": {
+            "admin_password_configured": bool(os.getenv("ADMIN_PASSWORD")),
+            "session_secret_configured": bool(os.getenv("SESSION_SECRET"))
+        },
         "plugins": manager.summary(),
         "uptime": int(time.monotonic() - STARTED)
     }
@@ -73,6 +83,11 @@ async def status(request: Request):
 async def check_funpay(request: Request):
     require_admin(request)
     return await verify_funpay()
+
+@app.post("/api/telegram/check")
+async def check_telegram(request: Request):
+    require_admin(request)
+    return await bot.check_connection()
 
 @app.get("/api/plugins")
 async def plugins(request: Request):
