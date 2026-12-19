@@ -1,5 +1,6 @@
 import asyncio, os
 import httpx
+from core.funpay import funpay_status
 
 class TelegramControl:
     def __init__(self, plugins):
@@ -86,10 +87,23 @@ class TelegramControl:
         parts = text.split()
         command = parts[0].lower() if parts else ""
         if command in ("/start", "/help"):
-            return "GARIK SHOP\n/status — состояние\n/plugins — список плагинов\n/enable ИМЯ — включить\n/disable ИМЯ — выключить"
+            return "GARIK SHOP — управление\n/panel — открыть панель\n/status — состояние сервиса и подключений\n/funpay — состояние FunPay\n/plugins — список плагинов\n/enable ИМЯ — включить модуль\n/disable ИМЯ — выключить модуль"
         if command == "/status":
             s = self.plugins.summary()
-            return f"GARIK SHOP работает. Плагины: {s['enabled']}/{s['total']} включено."
+            f = funpay_status()
+            tg = "активен" if self.running else "неактивен"
+            fp = "ключ настроен" if f.get("key_configured") else "не настроен"
+            return f"GARIK SHOP работает. Бот: {tg}. Плагины: {s['enabled']}/{s['total']}. FunPay: {fp}."
+        if command == "/panel":
+            panel_url = os.getenv("PANEL_URL", "https://cardinal-x.onrender.com").strip()
+            return "Панель GARIK SHOP: " + panel_url
+        if command == "/funpay":
+            f = funpay_status()
+            if not f.get("key_configured"):
+                return "FunPay пока не настроен. Открой /panel и проверь раздел «Интеграции». Не отправляй ключи и пароли в Telegram."
+            state = f.get("connection", "not_checked")
+            labels = {"connected": "сессия подтверждена", "unauthorized": "сессия не подтверждена", "not_checked": "ключ задан, проверка ещё не запускалась", "error": "ошибка проверки"}
+            return "FunPay: " + labels.get(state, "статус неизвестен") + ". Подробности: " + os.getenv("PANEL_URL", "https://cardinal-x.onrender.com")
         if command == "/plugins":
             items = self.plugins.list_plugins()
             return "\n".join(f"{'🟢' if p['enabled'] else '⚪'} {p['name']} — {p['title']}" for p in items) or "Плагины не найдены."
