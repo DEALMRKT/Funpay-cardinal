@@ -6,15 +6,58 @@ class TelegramControl:
         self.plugins = plugins
         self.running = False
         self.stopping = False
+        self.last_check = None
 
     def stop(self):
         self.stopping = True
+
+    async def check_connection(self):
+        token = os.getenv("TG_TOKEN", "").strip()
+        admin_id = os.getenv("USER_ID", "").strip()
+        if not token or not admin_id:
+            self.last_check = {
+                "configured": False,
+                "verified": False,
+                "message": "Добавь TG_TOKEN и USER_ID в Render Environment."
+            }
+            return self.last_check
+
+        url = f"https://api.telegram.org/bot{token}/getMe"
+        try:
+            async with httpx.AsyncClient(timeout=12) as client:
+                response = await client.get(url)
+                response.raise_for_status()
+                payload = response.json()
+            if not payload.get("ok") or not payload.get("result"):
+                raise ValueError("Telegram API не подтвердил токен.")
+            user = payload["result"]
+            self.last_check = {
+                "configured": True,
+                "verified": True,
+                "username": user.get("username"),
+                "first_name": user.get("first_name"),
+                "message": "Telegram-бот успешно подтверждён."
+            }
+        except httpx.HTTPStatusError as exc:
+            message = "Telegram отклонил токен. Проверь TG_TOKEN." if exc.response.status_code == 401 else f"Telegram вернул HTTP {exc.response.status_code}."
+            self.last_check = {"configured": True, "verified": False, "message": message}
+        except (httpx.HTTPError, ValueError):
+            self.last_check = {
+                "configured": True,
+                "verified": False,
+                "message": "Не удалось проверить Telegram. Проверь сеть и токен."
+            }
+        return self.last_check
 
     async def run(self):
         token = os.getenv("TG_TOKEN", "").strip()
         admin_id = os.getenv("USER_ID", "").strip()
         if not token or not admin_id:
             return
+        check = await self.check_connection()
+        if not check.get("verified"):
+            return
+
         self.running = True
         offset = None
         url = f"https://api.telegram.org/bot{token}"
@@ -43,13 +86,13 @@ class TelegramControl:
         parts = text.split()
         command = parts[0].lower() if parts else ""
         if command in ("/start", "/help"):
-            return "GARIK SHOP\n/status — состояние\n/plugins — список плагинов\n/enable ИМЯ — включить\n/disable ИМЯ — выключить"
+            return "GARIK SHOP\\n/status — состояние\\n/plugins — список плагинов\\n/enable ИМЯ — включить\\n/disable ИМЯ — выключить"
         if command == "/status":
             s = self.plugins.summary()
             return f"GARIK SHOP работает. Плагины: {s['enabled']}/{s['total']} включено."
         if command == "/plugins":
             items = self.plugins.list_plugins()
-            return "\n".join(f"{'🟢' if p['enabled'] else '⚪'} {p['name']} — {p['title']}" for p in items) or "Плагины не найдены."
+            return "\\n".join(f"{'🟢' if p['enabled'] else '⚪'} {p['name']} — {p['title']}" for p in items) or "Плагины не найдены."
         if command in ("/enable", "/disable") and len(parts) == 2:
             try:
                 result = self.plugins.set_enabled(parts[1], command == "/enable")
