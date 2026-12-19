@@ -153,7 +153,7 @@ async def save_product_draft(request: Request):
         drafts = json.loads(DRAFTS_FILE.read_text("utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         drafts = []
-    drafts.append({**fields, "created_at": int(time.time())})
+    fields["id"] = secrets.token_urlsafe(9)\n    drafts.append({**fields, "created_at": int(time.time())})
     DRAFTS_FILE.write_text(json.dumps(drafts[-100:], ensure_ascii=False, indent=2), "utf-8")
     return {"ok": True, "message": "Черновик сохранён на сервере. Он ещё не опубликован на FunPay."}
 
