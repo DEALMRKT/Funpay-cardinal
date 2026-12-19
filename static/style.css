@@ -71,3 +71,5 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f0d1
 .empty-state h3{margin:0 0 8px}.empty-state p{max-width:520px;margin:0 auto 16px;color:#a09da0;font-size:12px;line-height:1.7}
 .empty-state a{color:#e7c68c;text-decoration:none;font-size:12px}
 @media(max-width:700px){.product-layout{grid-template-columns:1fr}.account-stats{grid-template-columns:1fr 1fr}.account-stats .stat:last-child{grid-column:1/-1}.product-form,.product-preview{padding:15px}.account-hero{padding:16px}.account-hero h2{font-size:18px}}
+
+.draft-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.draft-actions .ghost-btn{padding:9px 13px;font-size:12px}.danger-btn{border-color:#713b3b!important;color:#f0a1a1!important}.danger-btn:hover{background:#3a1c20!important;border-color:#a34c4c!important}
