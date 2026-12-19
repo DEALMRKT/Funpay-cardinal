@@ -111,7 +111,9 @@ async def install_plugin(request: Request):
             raise HTTPException(400, "Проверь длину названия, описания и версии.")
         manager.root.mkdir(parents=True, exist_ok=True)
         folder = manager.root / name
-        folder.mkdir(exist_ok=True)
+        if folder.exists():
+            raise HTTPException(409, "Плагин с таким именем уже существует.")
+        folder.mkdir()
         manifest = {"name": name, "title": title, "description": description, "version": version, "enabled": False}
         (folder / "plugin.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8")
         manager.discover()
@@ -122,7 +124,8 @@ async def install_plugin(request: Request):
         raise HTTPException(400, "Неверный формат манифеста.")
     except FileExistsError:
         raise HTTPException(409, "Папка плагина уже существует.")
-\n@app.post("/api/plugins/{name}/{action}")
+
+@app.post("/api/plugins/{name}/{action}")
 async def plugin_action(name: str, action: str, request: Request):
     require_admin(request)
     if action not in ("enable", "disable"):
