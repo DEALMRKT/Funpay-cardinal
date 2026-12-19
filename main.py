@@ -125,6 +125,38 @@ async def install_plugin(request: Request):
     except FileExistsError:
         raise HTTPException(409, "Папка плагина уже существует.")
 
+
+DRAFTS_FILE = ROOT / "data" / "product_drafts.json"
+
+@app.get("/api/product-drafts")
+async def get_product_drafts(request: Request):
+    require_admin(request)
+    try:
+        drafts = json.loads(DRAFTS_FILE.read_text("utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        drafts = []
+    return {"drafts": drafts}
+
+@app.post("/api/product-drafts")
+async def save_product_draft(request: Request):
+    require_admin(request)
+    body = await request.json()
+    fields = {k: str(body.get(k, "")).strip() for k in ("subject", "category", "details", "price", "delivery", "title", "description")}
+    if not fields["subject"] or not fields["category"] or not fields["details"] or not fields["title"] or not fields["description"]:
+        raise HTTPException(400, "Заполни обязательные поля и сначала создай описание.")
+    if fields["delivery"] not in ("manual", "auto"):
+        raise HTTPException(400, "Неверный способ выдачи.")
+    if len(fields["details"]) > 3000 or len(fields["description"]) > 5000 or len(fields["title"]) > 100:
+        raise HTTPException(400, "Текст слишком длинный.")
+    DRAFTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        drafts = json.loads(DRAFTS_FILE.read_text("utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        drafts = []
+    drafts.append({**fields, "created_at": int(time.time())})
+    DRAFTS_FILE.write_text(json.dumps(drafts[-100:], ensure_ascii=False, indent=2), "utf-8")
+    return {"ok": True, "message": "Черновик сохранён на сервере. Он ещё не опубликован на FunPay."}
+
 @app.post("/api/plugins/{name}/{action}")
 async def plugin_action(name: str, action: str, request: Request):
     require_admin(request)
