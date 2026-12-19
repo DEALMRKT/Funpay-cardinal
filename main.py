@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from core.plugins import PluginManager
 from core.telegram_control import TelegramControl
-from core.funpay import (funpay_status, verify_funpay, get_funpay_dashboard, get_funpay_chat, send_funpay_chat_message, get_funpay_order)
+from core.funpay import (funpay_status, verify_funpay, get_funpay_dashboard, get_funpay_chat, send_funpay_chat_message, get_funpay_order, get_funpay_categories, get_funpay_lots, get_funpay_lot_fields, update_funpay_lot, deactivate_funpay_lot, close_funpay)
 
 ROOT = Path(__file__).parent
 manager = PluginManager(ROOT / "plugins", ROOT / "data" / "plugins.json")
@@ -18,6 +18,7 @@ async def lifespan(app: FastAPI):
     manager.discover()
     bot_task = asyncio.create_task(bot.run())
     yield
+    await close_funpay()
     bot.stop()
     bot_task.cancel()
     try:
@@ -89,7 +90,7 @@ async def check_funpay(request: Request):
 async def funpay_data(request: Request):
     require_admin(request)
     try:
-        return await get_funpay_dashboard()
+        return await get_funpay_dashboard(force=request.query_params.get('refresh') == '1')
     except RuntimeError as exc:
         raise HTTPException(503, str(exc))
     except Exception:
@@ -132,6 +133,55 @@ async def funpay_order_detail(order_id: str, request: Request):
         raise HTTPException(503, str(exc))
     except Exception:
         raise HTTPException(502, "Не удалось открыть заказ FunPay.")
+
+
+@app.get("/api/funpay/categories")
+async def funpay_categories(request: Request):
+    require_admin(request)
+    try:
+        return {"categories": await get_funpay_categories()}
+    except Exception as exc:
+        raise HTTPException(502, "Не удалось загрузить категории FunPay.") from exc
+
+
+@app.get("/api/funpay/lots/{subcategory_id}")
+async def funpay_lots(subcategory_id: int, request: Request):
+    require_admin(request)
+    try:
+        return {"lots": await get_funpay_lots(subcategory_id)}
+    except Exception as exc:
+        raise HTTPException(502, "Не удалось загрузить товары этой категории.") from exc
+
+
+@app.get("/api/funpay/lots/{lot_id}/fields")
+async def funpay_lot_fields(lot_id: int, request: Request):
+    require_admin(request)
+    try:
+        return await get_funpay_lot_fields(lot_id)
+    except Exception as exc:
+        raise HTTPException(502, "Не удалось открыть форму товара.") from exc
+
+
+@app.put("/api/funpay/lots/{lot_id}")
+async def funpay_lot_update(lot_id: int, request: Request):
+    require_admin(request)
+    body = await request.json()
+    fields = body.get("fields")
+    if not isinstance(fields, dict):
+        raise HTTPException(400, "Не переданы поля товара.")
+    try:
+        return await update_funpay_lot(lot_id, fields)
+    except Exception as exc:
+        raise HTTPException(502, "FunPay не сохранил товар: " + str(exc)[:180]) from exc
+
+
+@app.delete("/api/funpay/lots/{lot_id}")
+async def funpay_lot_delete(lot_id: int, request: Request):
+    require_admin(request)
+    try:
+        return await deactivate_funpay_lot(lot_id)
+    except Exception as exc:
+        raise HTTPException(502, "FunPay не подтвердил деактивацию товара.") from exc
 
 
 @app.post("/api/telegram/check")
