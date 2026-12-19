@@ -50,7 +50,7 @@ $("#draft-list").addEventListener("click",async e=>{const edit=e.target.closest(
  if(target) $(target).textContent="Загружаем данные FunPay…";
  try{
   const d=await api("/api/funpay/data");
-  renderAccount({connection:"connected",username:d.profile.username,user_id:d.profile.id,balance:(d.balance.total_rub||0).toFixed(2)+" ₽",active_sales:String(d.counters.active_sales??"—")});
+  renderAccount({connection:"connected",username:d.profile.username,user_id:d.profile.id,balance:(d.balance.total_rub||0).toFixed(2)+" ₽",active_sales:String(d.counters.seller??"—")});
   if(section==="chats") renderFunpayChats(d.chats);
   if(section==="orders") renderFunpayOrders(d.orders);
  }catch(e){if(target) $(target).textContent=e.message;else $("#fp-status").textContent=e.message}
