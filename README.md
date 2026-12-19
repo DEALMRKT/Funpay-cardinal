@@ -8,6 +8,8 @@ Private owner control panel for personal FunPay tooling.
 - Live overview for plugin, FunPay configuration, Telegram configuration and uptime.
 - Plugin manifest discovery and enable/disable state.
 - Telegram long-polling control bot restricted to the configured owner ID.
+- Telegram Bot API token verification endpoint and dashboard button (does not reveal the token).
+- Dashboard reports whether ADMIN_PASSWORD and SESSION_SECRET are configured.
 - Read-only FunPay session verification using the account page.
 - Displays the authenticated FunPay username, account ID when available, visible balance and active-sales badge.
 - Secrets are never returned by the API or written to logs.
@@ -19,7 +21,7 @@ Runtime: Python. Build: `pip install -r requirements.txt`. Start:
 
 Set environment variables in Render:
 - `ADMIN_PASSWORD`: unique dashboard password.
-- `SESSION_SECRET`: long random value.
+- `SESSION_SECRET`: persistent random value; generate locally with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Keep it private and do not commit it.
 - `GOLDEN_KEY`: FunPay session cookie, stored only in Render Environment.
 - `FUNPAY_USER_AGENT`: optional browser User-Agent matching the browser session.
 - `TG_TOKEN` and `USER_ID`: optional Telegram owner-control bot.
@@ -32,3 +34,7 @@ Add a folder under `plugins/` containing `plugin.json`. The plugin manager disco
 
 ## Security
 Never paste `GOLDEN_KEY` or `TG_TOKEN` into chat, commit them to GitHub, or include them in logs. If a key is exposed, revoke the session in FunPay and create a fresh one.
+
+
+## Telegram verification
+The Integrations page can call Telegram's `getMe` endpoint to validate `TG_TOKEN` and display the bot username. The bot starts polling only when both `TG_TOKEN` and `USER_ID` are configured and the token validates. The token is never returned to the browser.
