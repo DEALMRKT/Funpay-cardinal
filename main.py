@@ -1,8 +1,8 @@
-import asyncio, hmac, json, os, secrets, time
+import asyncio, hmac, os, secrets, time
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from core.plugins import PluginManager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
     except asyncio.CancelledError:
         pass
 
-app = FastAPI(title="Cardinal X", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="GARIK SHOP", version="0.2.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(48), same_site="lax", https_only=True)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -39,7 +39,7 @@ async def home():
 
 @app.get("/healthz")
 async def health():
-    return {"ok": True, "service": "cardinal-x"}
+    return {"ok": True, "service": "garik-shop"}
 
 @app.post("/api/login")
 async def login(request: Request):
@@ -62,7 +62,7 @@ async def logout(request: Request):
 async def status(request: Request):
     require_admin(request)
     return {
-        "service": "Cardinal X",
+        "service": "GARIK SHOP",
         "funpay": funpay_status(),
         "telegram": {"configured": bool(os.getenv("TG_TOKEN") and os.getenv("USER_ID")), "running": bot.running},
         "plugins": manager.summary(),
