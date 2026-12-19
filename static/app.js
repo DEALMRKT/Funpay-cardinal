@@ -15,3 +15,19 @@ api("/api/status").then(showApp).catch(()=>showLogin());
 $("#funpay-check").onclick=async()=>{const b=$("#funpay-check");const out=$("#funpay-result");b.disabled=true;b.textContent="Проверяем…";out.textContent="Отправлен запрос к FunPay, подожди немного.";try{const d=await api("/api/funpay/check",{method:"POST"});out.textContent=d.username?("Аккаунт: "+d.username+" · Баланс: "+(d.balance||"не указан")+" · Активные продажи: "+(d.active_sales||"0")):d.message;await load()}catch(e){out.textContent=e.message}finally{b.disabled=false;b.textContent="Проверить подключение"}};
 
 $("#telegram-check").onclick=async()=>{const b=$("#telegram-check");const out=$("#telegram-result");b.disabled=true;b.textContent="Проверяем…";out.textContent="Проверяем токен через Telegram.";try{const d=await api("/api/telegram/check",{method:"POST"});out.textContent=d.username?"Бот подтверждён: @"+d.username:d.message;await load()}catch(e){out.textContent=e.message}finally{b.disabled=false;b.textContent="Проверить Telegram"}};
+
+const installPanel=$("#install-panel");
+$("#show-install").onclick=()=>{installPanel.classList.toggle("hidden");$("#install-result").textContent="Выбери JSON-манифест плагина."};
+$("#cancel-install").onclick=()=>{installPanel.classList.add("hidden");$("#plugin-file").value=""};
+$("#install-plugin").onclick=async()=>{
+ const file=$("#plugin-file").files[0], out=$("#install-result"), btn=$("#install-plugin");
+ if(!file){out.textContent="Сначала выбери файл plugin.json.";return}
+ if(file.size>65536){out.textContent="Файл слишком большой (максимум 64 КБ).";return}
+ btn.disabled=true;out.textContent="Проверяем манифест…";
+ try{
+  const manifest=JSON.parse(await file.text());
+  const d=await api("/api/plugins/install",{method:"POST",body:JSON.stringify({manifest})});
+  out.textContent=d.message||"Плагин добавлен.";$("#plugin-file").value="";await loadPlugins();await load();
+ }catch(e){out.textContent=e.message||"Не удалось установить манифест."}
+ finally{btn.disabled=false}
+};
