@@ -68,7 +68,9 @@ async def get_funpay_dashboard():
         chats = await account.get_chats()
         return {
             "ok": True,
-            "profile": {"id": me.id, "username": me.username},
+            "profile": {"id": me.id, "username": me.username,
+                        "active_sales": counters.get("seller"),
+                        "active_purchases": counters.get("buyer")},
             "balance": balance.model_dump(mode="json"),
             "counters": counters,
             "orders": [item.model_dump(mode="json") for item in sales],
@@ -76,6 +78,50 @@ async def get_funpay_dashboard():
             "checked_at": datetime.now(timezone.utc).isoformat(),
             "read_only": True,
         }
+    finally:
+        if client is not None:
+            await client.close()
+
+
+async def get_funpay_chat(chat_id: str):
+    client = None
+    try:
+        client, account = await _load_account()
+        chats = await account.get_chats()
+        chat = next((c for c in chats if str(c.id) == str(chat_id)), None)
+        messages = await account.get_chat_history(chat_id)
+        return {
+            "chat": chat.model_dump(mode="json") if chat else {"id": chat_id, "name": "Диалог"},
+            "messages": [m.model_dump(mode="json") for m in messages],
+        }
+    finally:
+        if client is not None:
+            await client.close()
+
+
+async def send_funpay_chat_message(chat_id: str, message: str):
+    client = None
+    try:
+        client, account = await _load_account()
+        chats = await account.get_chats()
+        chat = next((c for c in chats if str(c.id) == str(chat_id)), None)
+        result = await account.send_message(
+            chat_id,
+            message,
+            interlocutor_id=chat.interlocutor_id if chat else None,
+        )
+        return {"ok": True, "chat_id": str(result.chat_id), "message_id": result.message_id}
+    finally:
+        if client is not None:
+            await client.close()
+
+
+async def get_funpay_order(order_id: str):
+    client = None
+    try:
+        client, account = await _load_account()
+        order = await account.get_order(order_id)
+        return order.model_dump(mode="json")
     finally:
         if client is not None:
             await client.close()
