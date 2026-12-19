@@ -84,7 +84,17 @@ async def check_funpay(request: Request):
     require_admin(request)
     return await verify_funpay()
 
-\n@app.get("/api/funpay/data")\nasync def funpay_data(request: Request):\n    require_admin(request)\n    try:\n        return await get_funpay_dashboard()\n    except RuntimeError as exc:\n        raise HTTPException(503, str(exc))\n    except Exception:\n        raise HTTPException(502, "Не удалось загрузить данные FunPay. Проверь подключение и повтори позже.")\n\n@app.post("/api/telegram/check")
+
+@app.get("/api/funpay/data")
+async def funpay_data(request: Request):
+    require_admin(request)
+    try:
+        return await get_funpay_dashboard()
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc))
+    except Exception:
+        raise HTTPException(502, "Не удалось загрузить данные FunPay. Проверь подключение и повтори позже.")
+\n@app.post("/api/telegram/check")
 async def check_telegram(request: Request):
     require_admin(request)
     return await bot.check_connection()
