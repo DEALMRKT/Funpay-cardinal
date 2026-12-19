@@ -1,12 +1,14 @@
-# Cardinal X
+# GARIK SHOP
 
-Independent control panel foundation for personal FunPay tooling.
+Private control panel for personal FunPay tooling.
 
-## Features
-- Owner-only web dashboard with signed session cookie.
-- Plugin discovery and enable/disable state.
-- Telegram long-polling control bot restricted to USER_ID.
-- Environment-only secret configuration; Golden Key and bot token are never returned by API.
+## Current features
+- Dark premium dashboard with gold visual identity and responsive layout.
+- Owner-only login using a signed session cookie.
+- Live overview for plugin, FunPay-key configuration, Telegram configuration and uptime.
+- Plugin manifest discovery and enable/disable state.
+- Telegram long-polling control bot restricted to the configured owner ID.
+- Secret values are never returned by the API.
 - Health endpoint at /healthz.
 
 ## Deploy on Render
@@ -19,8 +21,8 @@ Set environment variables in Render:
 - `GOLDEN_KEY`: only if you have a supported and authorized FunPay integration adapter.
 - `TG_TOKEN` and `USER_ID`: optional Telegram owner-control bot.
 
-## Plugins
-Add a folder under `plugins/` containing `plugin.json`. The plugin manager discovers manifests and persists enabled state in `data/plugins.json`. Add only trusted code. Plugin execution and route registration must be explicitly wired into the core before a module can run code.
+## Plugin status
+Add a folder under `plugins/` containing `plugin.json`. The plugin manager discovers manifests and persists enabled state in `data/plugins.json`. The current panel does not execute plugin Python code or install/upload plugins through the browser. Add only trusted modules.
 
-## FunPay integration status
+## FunPay status
 This starter does not claim that a Golden Key is connected. A key being present is only a configuration check. Implement an adapter against a supported, authorized integration method before enabling account actions. Never share the key or put it in logs.
