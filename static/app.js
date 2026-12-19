@@ -32,7 +32,7 @@ $("#install-plugin").onclick=async()=>{
  finally{btn.disabled=false}
 };
 
-function renderAccount(f){$("#fp-name").textContent=f.username||"Профиль не подтверждён";$("#fp-status").textContent=f.connection==="connected"?"ПОДКЛЮЧЕНО":f.connection==="unauthorized"?"ОШИБКА ВХОДА":"НЕТ ДАННЫХ";$("#fp-status").className="pill "+(f.connection==="connected"?"good":"warn");$("#fp-balance").textContent=f.balance||"—";$("#fp-sales").textContent=f.active_sales||"—";$("#fp-id").textContent=f.user_id||"—"}
+function renderAccount(f){$("#fp-name").textContent=f.username||"Профиль не подтверждён";$("#fp-username").textContent=f.username||"—";$("#fp-status").textContent=f.connection==="connected"?"ПОДКЛЮЧЕНО":f.connection==="unauthorized"?"ОШИБКА ВХОДА":"НЕТ ДАННЫХ";$("#fp-status").className="pill "+(f.connection==="connected"?"good":"warn");$("#fp-balance").textContent=f.balance||"—";$("#fp-sales").textContent=f.active_sales??"—";$("#fp-id").textContent=f.user_id||"—";$("#fp-id-copy").textContent=f.user_id||"—";$("#fp-buys").textContent=f.active_purchases??"—";$("#fp-checked").textContent=f.checked_at?new Date(f.checked_at).toLocaleString("ru-RU"):"—"}
 $("#account-refresh").onclick=async()=>{const b=$("#account-refresh");b.disabled=true;try{const f=await api("/api/funpay/check",{method:"POST"});renderAccount(f)}catch(e){$("#fp-status").textContent=e.message}finally{b.disabled=false}};
 const productFields=()=>({subject:$("#prod-subject").value.trim(),category:$("#prod-category").value.trim(),details:$("#prod-details").value.trim(),price:$("#prod-price").value.trim(),delivery:$("#prod-delivery").value});
 function buildProductText(p){if(!p.subject||!p.category||!p.details)throw new Error("Заполни товар, категорию и особенности.");const title=(p.subject+" — "+p.category).slice(0,100);const delivery=p.delivery==="auto"?"Способ выдачи необходимо отдельно настроить и проверить на FunPay.":"Выдача выполняется вручную после согласования заказа.";const desc=p.subject+".\n\nКатегория: "+p.category+".\n\nЧто входит и особенности:\n"+p.details+"\n\n"+delivery+"\n\nПеред покупкой внимательно ознакомьтесь с описанием. Если есть вопросы по комплекту или условиям, уточните их до заказа.";return {title,description:desc}}
@@ -51,20 +51,98 @@ async function loadFunpay(section){
  if(target) $(target).textContent="Загружаем данные FunPay…";
  try{
   const d=await api("/api/funpay/data");
-  renderAccount({connection:"connected",username:d.profile.username,user_id:d.profile.id,balance:(d.balance.total_rub||0).toFixed(2)+" ₽",active_sales:String(d.counters.seller??"—")});
+  renderAccount({connection:"connected",username:d.profile.username,user_id:d.profile.id,balance:(d.balance.total_rub||0).toFixed(2)+" ₽",active_sales:d.profile.active_sales??d.counters.seller,active_purchases:d.profile.active_purchases??d.counters.buyer,checked_at:d.checked_at});
   if(section==="chats") renderFunpayChats(d.chats);
   if(section==="orders") renderFunpayOrders(d.orders);
  }catch(e){if(target) $(target).textContent=e.message;else $("#fp-status").textContent=e.message}
 }
+let selectedChatId=null;
+let cachedChats=[];
 function renderFunpayChats(items){
+ cachedChats=items||[];
  const root=$("#chat-list");root.innerHTML="";
- if(!items.length){root.textContent="Диалогов не найдено.";return}
- items.forEach(c=>{const el=document.createElement("article");el.className="draft-card";const title=document.createElement("b");title.textContent=c.name||("Чат "+c.id);const desc=document.createElement("p");desc.textContent=c.last_message_text||"Нет текста последнего сообщения";const meta=document.createElement("small");meta.textContent="ID: "+c.id+" · Непрочитано: "+(c.unread_count||0);el.append(title,desc,meta);root.append(el)});
+ if(!cachedChats.length){root.innerHTML='<div class="empty-state">Диалогов не найдено.</div>';return}
+ cachedChats.forEach(c=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="chat-row"+(String(c.id)===String(selectedChatId)?" active":"");btn.dataset.chatId=c.id;
+  const avatar=document.createElement("span");avatar.className="chat-row-avatar";avatar.textContent=(c.name||"F").slice(0,1).toUpperCase();
+  const body=document.createElement("span");body.className="chat-row-body";
+  const name=document.createElement("b");name.textContent=c.name||("Чат "+c.id);
+  const preview=document.createElement("small");preview.textContent=c.last_message_text||"Нет сообщений";
+  const meta=document.createElement("small");meta.className="chat-row-meta";meta.textContent=c.last_message_date||"";
+  body.append(name,preview,meta);btn.append(avatar,body);
+  if(c.unread_count){const unread=document.createElement("i");unread.className="unread-badge";unread.textContent=String(c.unread_count);btn.append(unread)}
+  btn.onclick=()=>openFunpayChat(c.id);root.append(btn);
+ });
 }
+async function openFunpayChat(chatId){
+ selectedChatId=String(chatId);renderFunpayChats(cachedChats);
+ const chat=cachedChats.find(c=>String(c.id)===selectedChatId);
+ $("#chat-title").textContent=chat?.name||("Чат "+chatId);
+ $("#chat-subtitle").textContent="Загружаем историю…";
+ $("#chat-messages").innerHTML='<div class="empty-state">Загружаем сообщения…</div>';
+ $("#chat-message").disabled=true;$("#chat-send").disabled=true;$("#chat-refresh").disabled=false;
+ try{
+  const d=await api("/api/funpay/chats/"+encodeURIComponent(chatId));
+  if(selectedChatId!==String(chatId))return;
+  $("#chat-subtitle").textContent="FunPay · ID "+chatId;
+  renderChatMessages(d.messages||[]);
+  $("#chat-message").disabled=false;$("#chat-send").disabled=false;
+ }catch(e){$("#chat-subtitle").textContent="Не удалось загрузить диалог";$("#chat-messages").textContent=e.message}
+}
+function renderChatMessages(items){
+ const root=$("#chat-messages");root.innerHTML="";
+ if(!items.length){root.innerHTML='<div class="empty-state">В этом диалоге пока нет сообщений.</div>';return}
+ items.forEach(m=>{
+  const bubble=document.createElement("article");bubble.className="message-bubble "+(m.is_incoming?"incoming":"outgoing");
+  const content=document.createElement("p");content.textContent=m.text|| (m.image_link?"Изображение":"Сообщение без текста");
+  bubble.append(content);
+  if(m.timestamp){const time=document.createElement("small");time.textContent=new Date(m.timestamp).toLocaleString("ru-RU");bubble.append(time)}
+  root.append(bubble);
+ });
+ root.scrollTop=root.scrollHeight;
+}
+$("#chat-list").addEventListener("click",e=>{const row=e.target.closest("[data-chat-id]");if(row)openFunpayChat(row.dataset.chatId)});
+$("#chat-compose").addEventListener("submit",async e=>{
+ e.preventDefault();const input=$("#chat-message"),textValue=input.value.trim(),btn=$("#chat-send");
+ if(!selectedChatId||!textValue)return;
+ btn.disabled=true;$("#chat-feedback").textContent="Отправляем сообщение…";
+ try{
+  await api("/api/funpay/chats/"+encodeURIComponent(selectedChatId)+"/messages",{method:"POST",body:JSON.stringify({text:textValue})});
+  input.value="";$("#chat-feedback").textContent="Сообщение отправлено.";await openFunpayChat(selectedChatId);
+ }catch(err){$("#chat-feedback").textContent=err.message}
+ finally{btn.disabled=false}
+});
+$("#chat-refresh").onclick=()=>selectedChatId?openFunpayChat(selectedChatId):null;
 function renderFunpayOrders(items){
  const root=$("#order-list");root.innerHTML="";
- if(!items.length){root.textContent="Активных продаж не найдено.";return}
- items.forEach(o=>{const el=document.createElement("article");el.className="draft-card";const title=document.createElement("b");title.textContent="#"+o.id+" · "+(o.description||"Заказ");const desc=document.createElement("p");desc.textContent=(o.buyer_username||"Покупатель")+" · "+o.price+" "+o.currency;const meta=document.createElement("small");meta.textContent="Статус: "+o.status+" · "+(o.date||"Дата не указана");el.append(title,desc,meta);root.append(el)});
+ if(!items.length){root.innerHTML='<div class="empty-state">Активных продаж не найдено.</div>';return}
+ items.forEach(o=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="order-row";btn.dataset.orderId=o.id;
+  const top=document.createElement("div");top.className="order-row-top";
+  const id=document.createElement("b");id.textContent="#"+o.id;
+  const status=document.createElement("span");status.className="pill "+(o.status==="paid"?"good":"warn");status.textContent=o.status==="paid"?"ОПЛАЧЕН":o.status==="closed"?"ЗАКРЫТ":String(o.status||"СТАТУС");
+  top.append(id,status);
+  const title=document.createElement("p");title.textContent=o.description||"Заказ";
+  const meta=document.createElement("small");meta.textContent=(o.buyer_username||"Покупатель")+" · "+o.price+" "+o.currency;
+  btn.append(top,title,meta);btn.onclick=()=>openFunpayOrder(o.id);root.append(btn);
+ });
+}
+async function openFunpayOrder(orderId){
+ $("#order-detail").innerHTML='<div class="empty-state">Загружаем карточку заказа…</div>';
+ document.querySelectorAll(".order-row").forEach(x=>x.classList.toggle("active",x.dataset.orderId===String(orderId)));
+ try{
+  const o=await api("/api/funpay/orders/"+encodeURIComponent(orderId));
+  const root=$("#order-detail");root.innerHTML="";
+  const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="ORDER DETAILS";
+  const title=document.createElement("h3");title.textContent="#"+o.id;
+  const desc=document.createElement("p");desc.className="order-description";desc.textContent=o.description||"Описание не указано";
+  const status=document.createElement("span");status.className="pill "+(o.status==="paid"?"good":"warn");status.textContent=o.status==="paid"?"ОПЛАЧЕН":o.status==="closed"?"ЗАКРЫТ":String(o.status||"СТАТУС");
+  root.append(eyebrow,title,desc,status);
+  const fields=[["Покупатель",o.buyer_username],["Сумма",String(o.price??"—")+" "+(o.currency||"")],["ID покупателя",o.buyer_id],["ID чата",o.chat_id]];
+  fields.forEach(([label,value])=>{const row=document.createElement("div");row.className="order-detail-row";const l=document.createElement("span");l.textContent=label;const v=document.createElement("b");v.textContent=value??"—";row.append(l,v);root.append(row)});
+  if(Array.isArray(o.parameters)&&o.parameters.length){const h=document.createElement("h4");h.textContent="Параметры заказа";root.append(h);o.parameters.forEach(p=>{const row=document.createElement("div");row.className="order-detail-row";const l=document.createElement("span");l.textContent=p.name||p.key||"Параметр";const v=document.createElement("b");v.textContent=p.value??"—";row.append(l,v);root.append(row)})}
+  const note=document.createElement("small");note.className="form-result";note.textContent="Карточка доступна только для просмотра.";root.append(note);
+ }catch(e){$("#order-detail").textContent=e.message}
 }
 $("#load-chats").onclick=()=>loadFunpay("chats");
 $("#load-orders").onclick=()=>loadFunpay("orders");
