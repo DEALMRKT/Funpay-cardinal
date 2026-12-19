@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from core.plugins import PluginManager
 from core.telegram_control import TelegramControl
-from core.funpay import funpay_status
+from core.funpay import funpay_status, verify_funpay
 
 ROOT = Path(__file__).parent
 manager = PluginManager(ROOT / "plugins", ROOT / "data" / "plugins.json")
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
     except asyncio.CancelledError:
         pass
 
-app = FastAPI(title="GARIK SHOP", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="GARIK SHOP", version="0.3.0", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(48), same_site="lax", https_only=True)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
@@ -68,6 +68,11 @@ async def status(request: Request):
         "plugins": manager.summary(),
         "uptime": int(time.monotonic() - STARTED)
     }
+
+@app.post("/api/funpay/check")
+async def check_funpay(request: Request):
+    require_admin(request)
+    return await verify_funpay()
 
 @app.get("/api/plugins")
 async def plugins(request: Request):
