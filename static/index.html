@@ -1,58 +1,13 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1018"><title>Cardinal X — Control Center</title>
-<link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-<div class="ambient a1"></div><div class="ambient a2"></div>
-<div class="login-wrap" id="login">
-  <div class="login-card">
-    <div class="brand-mark">CX</div><div class="eyebrow">CONTROL CENTER · 2026</div>
-    <h1>Cardinal <span>X</span></h1><p class="muted">Твоя система управления FunPay-инструментами</p>
-    <form id="login-form"><label>Пароль администратора</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required><button class="primary" type="submit">Войти в панель <b>↗</b></button></form>
-    <div class="hint" id="login-hint">Доступ только владельцу системы</div>
-  </div>
-</div>
-<div class="app hidden" id="app">
-  <aside class="sidebar">
-    <div class="brand"><div class="brand-mark small">CX</div><div><b>Cardinal X</b><small>CONTROL CENTER</small></div></div>
-    <div class="nav-label">WORKSPACE</div>
-    <button class="nav active" data-tab="overview"><span>◫</span> Обзор</button>
-    <button class="nav" data-tab="plugins"><span>▦</span> Плагины <em id="plugin-count">0</em></button>
-    <button class="nav" data-tab="integration"><span>⌘</span> Интеграции</button>
-    <div class="side-bottom"><div class="owner"><div class="avatar">A</div><div><b>Administrator</b><small>Владелец</small></div><i class="online"></i></div><button id="logout" class="logout">↪ Выйти</button></div>
-  </aside>
-  <main class="main">
-    <header><div><div class="eyebrow">CARDINAL X / DASHBOARD</div><h2 id="page-title">Обзор системы</h2></div><div class="head-right"><span class="live"><i></i> SYSTEM ONLINE</span><button class="icon-btn" id="refresh" title="Обновить">↻</button></div></header>
-    <section class="page" id="overview">
-      <div class="hero"><div><div class="eyebrow">YOUR CONTROL HUB</div><h1>Всё под <span>контролем.</span></h1><p>Управляй интеграциями, расширяй возможности плагинами и следи за состоянием системы в одном месте.</p></div><div class="hero-orb"><div class="orb-core">CX</div></div><div class="hero-grid"></div></div>
-      <div class="stats">
-        <article class="stat"><div class="stat-top"><span>ПЛАГИНЫ</span><b>▦</b></div><strong id="stat-plugins">—</strong><small>Активных модулей</small></article>
-        <article class="stat"><div class="stat-top"><span>FUNPAY</span><b>⌁</b></div><strong id="stat-funpay">—</strong><small id="stat-funpay-sub">Статус интеграции</small></article>
-        <article class="stat"><div class="stat-top"><span>TELEGRAM</span><b>◉</b></div><strong id="stat-telegram">—</strong><small>Бот управления</small></article>
-      </div>
-      <div class="section-head"><div><div class="eyebrow">SYSTEM HEALTH</div><h3>Состояние компонентов</h3></div><span class="subtle" id="uptime">—</span></div>
-      <div class="component-list">
-        <div class="component"><div class="component-icon">⌘</div><div><b>FunPay integration</b><small id="funpay-detail">Проверка конфигурации</small></div><span class="pill warn" id="funpay-pill">ОЖИДАНИЕ</span></div>
-        <div class="component"><div class="component-icon">➤</div><div><b>Telegram control bot</b><small>Команды владельца и уведомления</small></div><span class="pill" id="telegram-pill">—</span></div>
-        <div class="component"><div class="component-icon">▦</div><div><b>Plugin manager</b><small>Обнаружение и управление модулями</small></div><span class="pill good">РАБОТАЕТ</span></div>
-      </div>
-    </section>
-    <section class="page hidden" id="plugins">
-      <div class="section-head"><div><div class="eyebrow">EXTENSIONS</div><h3>Библиотека плагинов</h3><p class="muted">Модули проекта, их версии и состояние.</p></div><span class="pill good">PLUGIN CORE</span></div>
-      <div class="plugin-grid" id="plugin-grid"></div>
-      <div class="notice">Новый плагин добавляется в каталог <code>plugins/</code> репозитория и активируется после обнаружения системой. Запускай только проверенный код.</div>
-    </section>
-    <section class="page hidden" id="integration">
-      <div class="section-head"><div><div class="eyebrow">CONNECTIONS</div><h3>Интеграции</h3><p class="muted">Состояние подключений и настройки окружения.</p></div></div>
-      <div class="integration-card"><div class="integration-logo">F</div><div class="integration-copy"><h3>FunPay account</h3><p>Golden Key хранится в переменной окружения сервиса и не отображается в панели.</p><span class="pill warn" id="funpay-state">НЕ ПОДКЛЮЧЕНО</span></div></div>
-      <div class="integration-card"><div class="integration-logo tg">➤</div><div class="integration-copy"><h3>Telegram control</h3><p>Бот принимает команды только от ID, указанного в USER_ID.</p><span class="pill" id="tg-state">НЕ НАСТРОЕН</span></div></div>
-      <div class="notice">Для подключения добавь секреты в Render → Environment. Не отправляй Golden Key или токен бота в чат.</div>
-    </section>
-    <footer>Cardinal X <span>Independent control platform · v0.1.0</span></footer>
-  </main>
-</div>
-<script src="/static/app.js"></script>
-</body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090b10"><title>GARIK SHOP — Control Center</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><div class="glow glow-a"></div><div class="glow glow-b"></div>
+<div class="login-wrap" id="login"><div class="login-card"><div class="brand-symbol">G<span>✦</span></div><div class="eyebrow">PRIVATE MANAGEMENT PLATFORM</div><h1>GARIK <span>SHOP</span></h1><p class="muted">Единый центр управления твоими инструментами и подключениями.</p><form id="login-form"><label>Пароль администратора</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required><button class="primary" type="submit">Открыть панель <b>↗</b></button></form><div class="hint" id="login-hint">Защищённый доступ владельца</div></div></div>
+<div class="app hidden" id="app"><aside class="sidebar"><div class="brand"><div class="brand-symbol mini">G<span>✦</span></div><div><b>GARIK SHOP</b><small>CONTROL CENTER</small></div></div><div class="nav-label">ПАНЕЛЬ УПРАВЛЕНИЯ</div><button class="nav active" data-tab="overview"><span>◈</span> Главная</button><button class="nav" data-tab="plugins"><span>▦</span> Плагины <em id="plugin-count">0</em></button><button class="nav" data-tab="integration"><span>⌘</span> Интеграции</button><button class="nav" data-tab="security"><span>◇</span> Безопасность</button><div class="sidebar-note"><span class="status-dot"></span><div><b>Панель активна</b><small>Мониторинг доступен</small></div></div><div class="side-bottom"><div class="owner"><div class="avatar">G</div><div><b>GARIK</b><small>Владелец</small></div><i class="online"></i></div><button id="logout" class="logout">↪ Выйти из аккаунта</button></div></aside>
+<main class="main"><header><div><div class="eyebrow">GARIK SHOP / WORKSPACE</div><h2 id="page-title">Главная панель</h2></div><div class="head-right"><span class="live"><i></i> LIVE STATUS</span><button class="icon-btn" id="refresh" title="Обновить данные">↻</button></div></header>
+<section class="page" id="overview"><div class="hero"><div class="hero-copy"><div class="eyebrow">WELCOME TO YOUR WORKSPACE</div><h1>Управление<br><span>без лишнего.</span></h1><p>Все ключевые компоненты GARIK SHOP — в одном аккуратном и защищённом пространстве.</p><div class="hero-actions"><button class="gold-btn" data-go="plugins">Открыть плагины <b>↗</b></button><button class="ghost-btn" data-go="integration">Подключения</button></div></div><div class="hero-art"><div class="ring ring-one"></div><div class="ring ring-two"></div><div class="monogram">G<span>✦</span></div><div class="orbit-tag">GS / 2026</div></div><div class="hero-shine"></div></div>
+<div class="stats"><article class="stat"><div class="stat-top"><span>АКТИВНЫЕ ПЛАГИНЫ</span><b>▦</b></div><strong id="stat-plugins">—</strong><small>Включено модулей</small></article><article class="stat"><div class="stat-top"><span>FUNPAY</span><b>◈</b></div><strong id="stat-funpay">—</strong><small id="stat-funpay-sub">Статус конфигурации</small></article><article class="stat"><div class="stat-top"><span>TELEGRAM BOT</span><b>➤</b></div><strong id="stat-telegram">—</strong><small>Управление через Telegram</small></article><article class="stat"><div class="stat-top"><span>ВРЕМЯ РАБОТЫ</span><b>◷</b></div><strong id="stat-uptime">—</strong><small>С момента запуска</small></article></div>
+<div class="content-grid"><div><div class="section-head"><div><div class="eyebrow">SYSTEM OVERVIEW</div><h3>Состояние системы</h3></div><span class="subtle" id="uptime">—</span></div><div class="component-list"><div class="component"><div class="component-icon">◈</div><div><b>FunPay integration</b><small id="funpay-detail">Проверка конфигурации</small></div><span class="pill warn" id="funpay-pill">ОЖИДАНИЕ</span></div><div class="component"><div class="component-icon">➤</div><div><b>Telegram control bot</b><small>Команды владельца и уведомления</small></div><span class="pill" id="telegram-pill">—</span></div><div class="component"><div class="component-icon">▦</div><div><b>Plugin manager</b><small>Обнаружение и управление модулями</small></div><span class="pill good">ГОТОВ</span></div></div></div><div class="quick-card"><div class="eyebrow">QUICK ACCESS</div><h3>Быстрый доступ</h3><button data-go="plugins"><span>▦</span><div><b>Каталог плагинов</b><small>Управление модулями</small></div><i>↗</i></button><button data-go="integration"><span>⌘</span><div><b>Подключения</b><small>FunPay и Telegram</small></div><i>↗</i></button><button data-go="security"><span>◇</span><div><b>Безопасность</b><small>Рекомендации и доступ</small></div><i>↗</i></button></div></div></section>
+<section class="page hidden" id="plugins"><div class="section-head"><div><div class="eyebrow">EXTENSIONS CENTER</div><h3>Каталог плагинов</h3><p class="muted">Управляй доступными модулями GARIK SHOP.</p></div><span class="pill good">PLUGIN CORE</span></div><div class="plugin-toolbar"><div><b>Установленные модули</b><small>Состояние обновляется с сервера</small></div><button class="ghost-btn" id="reload-plugins">↻ Обновить список</button></div><div class="plugin-grid" id="plugin-grid"></div><div class="notice"><b>Как добавить модуль</b><br>Добавь папку с файлом <code>plugin.json</code> в каталог <code>plugins/</code> репозитория. Сейчас панель обнаруживает манифесты и сохраняет переключатели; выполнение произвольного кода плагинов пока не включено.</div></section>
+<section class="page hidden" id="integration"><div class="section-head"><div><div class="eyebrow">CONNECTED SERVICES</div><h3>Интеграции</h3><p class="muted">Подключения и состояние конфигурации.</p></div></div><div class="integration-card"><div class="integration-logo">F</div><div class="integration-copy"><h3>FunPay account</h3><p>Golden Key должен храниться в Render Environment. Наличие ключа само по себе ещё не означает активное подключение.</p><span class="pill warn" id="funpay-state">НЕ ПОДКЛЮЧЕНО</span></div></div><div class="integration-card"><div class="integration-logo tg">➤</div><div class="integration-copy"><h3>Telegram control bot</h3><p>Бот принимает команды только от ID, указанного в переменной USER_ID.</p><span class="pill" id="tg-state">НЕ НАСТРОЕН</span></div></div><div class="notice">Секреты добавляются в Render → GARIK SHOP → Environment. Не публикуй Golden Key и токен Telegram-бота.</div></section>
+<section class="page hidden" id="security"><div class="section-head"><div><div class="eyebrow">ACCESS & PROTECTION</div><h3>Безопасность</h3><p class="muted">Основные рекомендации по защите панели.</p></div><span class="pill good">OWNER ACCESS</span></div><div class="security-grid"><article class="security-card"><div class="security-icon">⌑</div><h3>Вход администратора</h3><p>Панель закрыта сессионной авторизацией. Пароль задаётся только через переменную окружения.</p><span class="pill good">ЗАЩИЩЕНО</span></article><article class="security-card"><div class="security-icon">◈</div><h3>Секреты интеграций</h3><p>Golden Key и Telegram token не возвращаются API и не показываются в интерфейсе.</p><span class="pill good">НЕ ОТОБРАЖАЮТСЯ</span></article><article class="security-card"><div class="security-icon">⚑</div><h3>Плагины</h3><p>Устанавливай только проверенные модули. Текущая версия хранит состояние включения, но не запускает код плагинов.</p><span class="pill warn">ПРОВЕРЯЙ МОДУЛИ</span></article></div><div class="notice"><b>Переменные окружения Render</b><br><code>ADMIN_PASSWORD</code> — пароль входа; <code>SESSION_SECRET</code> — постоянный случайный секрет сессии; <code>TG_TOKEN</code> и <code>USER_ID</code> — Telegram; <code>GOLDEN_KEY</code> — только при наличии поддерживаемого адаптера FunPay.</div></section>
+<footer>GARIK SHOP <span>Private Control Platform · v0.2.0</span></footer></main></div><script src="/static/app.js"></script></body></html>
