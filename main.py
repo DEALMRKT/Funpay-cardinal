@@ -94,7 +94,8 @@ async def funpay_data(request: Request):
         raise HTTPException(503, str(exc))
     except Exception:
         raise HTTPException(502, "Не удалось загрузить данные FunPay. Проверь подключение и повтори позже.")
-\n@app.post("/api/telegram/check")
+
+@app.post("/api/telegram/check")
 async def check_telegram(request: Request):
     require_admin(request)
     return await bot.check_connection()
