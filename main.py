@@ -135,7 +135,15 @@ async def get_product_drafts(request: Request):
         drafts = json.loads(DRAFTS_FILE.read_text("utf-8"))
     except (FileNotFoundError, json.JSONDecodeError):
         drafts = []
-    return {"drafts": drafts}
+    changed = False
+    for draft in drafts:
+        if not draft.get("id"):
+            draft["id"] = secrets.token_urlsafe(9)
+            changed = True
+    if changed:
+        DRAFTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        DRAFTS_FILE.write_text(json.dumps(drafts[-100:], ensure_ascii=False, indent=2), "utf-8")
+    return {"drafts": drafts[-100:]}
 
 @app.post("/api/product-drafts")
 async def save_product_draft(request: Request):
@@ -156,6 +164,40 @@ async def save_product_draft(request: Request):
     fields["id"] = secrets.token_urlsafe(9)\n    drafts.append({**fields, "created_at": int(time.time())})
     DRAFTS_FILE.write_text(json.dumps(drafts[-100:], ensure_ascii=False, indent=2), "utf-8")
     return {"ok": True, "message": "Черновик сохранён на сервере. Он ещё не опубликован на FunPay."}
+
+
+@app.put("/api/product-drafts/{draft_id}")
+async def update_product_draft(draft_id: str, request: Request):
+    require_admin(request)
+    body = await request.json()
+    fields = {k: str(body.get(k, "")).strip() for k in ("subject", "category", "details", "price", "delivery", "title", "description")}
+    if not fields["subject"] or not fields["category"] or not fields["details"] or not fields["title"] or not fields["description"]:
+        raise HTTPException(400, "Заполни обязательные поля и сначала создай описание.")
+    if fields["delivery"] not in ("manual", "auto") or len(fields["details"]) > 3000 or len(fields["description"]) > 5000 or len(fields["title"]) > 100:
+        raise HTTPException(400, "Проверь поля и длину текста.")
+    try:
+        drafts = json.loads(DRAFTS_FILE.read_text("utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        drafts = []
+    for i, draft in enumerate(drafts):
+        if draft.get("id") == draft_id:
+            drafts[i] = {**draft, **fields, "id": draft_id, "updated_at": int(time.time())}
+            DRAFTS_FILE.write_text(json.dumps(drafts[-100:], ensure_ascii=False, indent=2), "utf-8")
+            return {"ok": True, "message": "Изменения черновика сохранены."}
+    raise HTTPException(404, "Черновик не найден.")
+
+@app.delete("/api/product-drafts/{draft_id}")
+async def delete_product_draft(draft_id: str, request: Request):
+    require_admin(request)
+    try:
+        drafts = json.loads(DRAFTS_FILE.read_text("utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        drafts = []
+    updated = [d for d in drafts if d.get("id") != draft_id]
+    if len(updated) == len(drafts):
+        raise HTTPException(404, "Черновик не найден.")
+    DRAFTS_FILE.write_text(json.dumps(updated, ensure_ascii=False, indent=2), "utf-8")
+    return {"ok": True, "message": "Черновик удалён."}
 
 @app.post("/api/plugins/{name}/{action}")
 async def plugin_action(name: str, action: str, request: Request):
