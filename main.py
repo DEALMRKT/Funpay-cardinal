@@ -1,4 +1,4 @@
-import asyncio, hmac, os, secrets, time
+import asyncio, hmac, json, os, re, secrets, time
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
@@ -94,7 +94,35 @@ async def plugins(request: Request):
     require_admin(request)
     return {"plugins": manager.list_plugins()}
 
-@app.post("/api/plugins/{name}/{action}")
+
+@app.post("/api/plugins/install")
+async def install_plugin(request: Request):
+    require_admin(request)
+    try:
+        body = await request.json()
+        data = body.get("manifest", {})
+        name = str(data.get("name", "")).strip()
+        title = str(data.get("title", name)).strip()
+        description = str(data.get("description", "")).strip()
+        version = str(data.get("version", "1.0.0")).strip()
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{2,40}", name):
+            raise HTTPException(400, "Имя должно содержать 2–40 символов: латиница, цифры, _ или -.")
+        if not title or len(title) > 80 or len(description) > 500 or len(version) > 30:
+            raise HTTPException(400, "Проверь длину названия, описания и версии.")
+        manager.root.mkdir(parents=True, exist_ok=True)
+        folder = manager.root / name
+        folder.mkdir(exist_ok=True)
+        manifest = {"name": name, "title": title, "description": description, "version": version, "enabled": False}
+        (folder / "plugin.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), "utf-8")
+        manager.discover()
+        return {"ok": True, "message": f"Плагин «{title}» добавлен в каталог. Код не запускался."}
+    except json.JSONDecodeError:
+        raise HTTPException(400, "Некорректный JSON.")
+    except (AttributeError, TypeError):
+        raise HTTPException(400, "Неверный формат манифеста.")
+    except FileExistsError:
+        raise HTTPException(409, "Папка плагина уже существует.")
+\n@app.post("/api/plugins/{name}/{action}")
 async def plugin_action(name: str, action: str, request: Request):
     require_admin(request)
     if action not in ("enable", "disable"):
