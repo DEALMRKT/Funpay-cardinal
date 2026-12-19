@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from core.plugins import PluginManager
 from core.telegram_control import TelegramControl
-from core.funpay import funpay_status, verify_funpay, get_funpay_dashboard
+from core.funpay import (funpay_status, verify_funpay, get_funpay_dashboard, get_funpay_chat, send_funpay_chat_message, get_funpay_order)
 
 ROOT = Path(__file__).parent
 manager = PluginManager(ROOT / "plugins", ROOT / "data" / "plugins.json")
@@ -94,6 +94,45 @@ async def funpay_data(request: Request):
         raise HTTPException(503, str(exc))
     except Exception:
         raise HTTPException(502, "Не удалось загрузить данные FunPay. Проверь подключение и повтори позже.")
+
+@app.get("/api/funpay/chats/{chat_id}")
+async def funpay_chat_history(chat_id: str, request: Request):
+    require_admin(request)
+    try:
+        return await get_funpay_chat(chat_id)
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc))
+    except Exception:
+        raise HTTPException(502, "Не удалось открыть историю чата FunPay.")
+
+
+@app.post("/api/funpay/chats/{chat_id}/messages")
+async def funpay_chat_send(chat_id: str, request: Request):
+    require_admin(request)
+    try:
+        body = await request.json()
+        message = str(body.get("text", "")).strip()
+        if not message or len(message) > 2000:
+            raise HTTPException(400, "Сообщение должно содержать от 1 до 2000 символов.")
+        return await send_funpay_chat_message(chat_id, message)
+    except HTTPException:
+        raise
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc))
+    except Exception:
+        raise HTTPException(502, "Не удалось отправить сообщение в FunPay.")
+
+
+@app.get("/api/funpay/orders/{order_id}")
+async def funpay_order_detail(order_id: str, request: Request):
+    require_admin(request)
+    try:
+        return await get_funpay_order(order_id)
+    except RuntimeError as exc:
+        raise HTTPException(503, str(exc))
+    except Exception:
+        raise HTTPException(502, "Не удалось открыть заказ FunPay.")
+
 
 @app.post("/api/telegram/check")
 async def check_telegram(request: Request):
