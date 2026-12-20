@@ -7,6 +7,7 @@ from funpay_api_python import FunPayAccount, FunPayClient
 _LAST_CHECK = None
 _CLIENT = None
 _ACCOUNT = None
+_ACCOUNT_READY = False
 _ACCOUNT_LOCK = asyncio.Lock()
 _DASHBOARD_CACHE = None
 _DASHBOARD_CACHE_AT = 0.0
@@ -24,7 +25,7 @@ def funpay_status():
 
 
 async def _load_account():
-    global _CLIENT, _ACCOUNT
+    global _CLIENT, _ACCOUNT, _ACCOUNT_READY
     golden_key = os.getenv("GOLDEN_KEY", "").strip()
     if not golden_key:
         raise RuntimeError("GOLDEN_KEY не настроен в Render.")
@@ -33,24 +34,26 @@ async def _load_account():
             user_agent = os.getenv("FUNPAY_USER_AGENT", "").strip() or None
             _CLIENT = FunPayClient(golden_key=golden_key, user_agent=user_agent, timeout=12)
             _ACCOUNT = FunPayAccount(_CLIENT)
-        client, account = _CLIENT, _ACCOUNT
-    await account.get_me()
-    return client, account
+            _ACCOUNT_READY = False
+        if not _ACCOUNT_READY:
+            await _ACCOUNT.get_me()
+            _ACCOUNT_READY = True
+        return _CLIENT, _ACCOUNT
 
 
 async def close_funpay():
-    global _CLIENT, _ACCOUNT, _DASHBOARD_CACHE
+    global _CLIENT, _ACCOUNT, _ACCOUNT_READY, _DASHBOARD_CACHE
     async with _ACCOUNT_LOCK:
         if _CLIENT is not None:
             await _CLIENT.close()
         _CLIENT = None
         _ACCOUNT = None
+        _ACCOUNT_READY = False
         _DASHBOARD_CACHE = None
 
 
 async def verify_funpay():
     global _LAST_CHECK
-    client = None
     try:
         client, account = await _load_account()
         me = await account.get_me()
@@ -72,9 +75,6 @@ async def verify_funpay():
             "checked_at": datetime.now(timezone.utc).isoformat(),
         }
         return {**_LAST_CHECK, "key_configured": bool(os.getenv("GOLDEN_KEY", "").strip())}
-    finally:
-        if client is not None:
-            await client.close()
 
 
 async def get_funpay_dashboard(force: bool = False):
