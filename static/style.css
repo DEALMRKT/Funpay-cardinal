@@ -127,3 +127,95 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f0d1
 .live-lot-form .install-actions{margin-top:12px}
 #live-lot-list .order-row{margin-bottom:8px}
 @media(max-width:850px){.live-lots-layout{grid-template-columns:1fr}}
+
+
+/* Apple-inspired refresh: calm surfaces, precise spacing, native-feeling controls */
+:root{color-scheme:light;--bg:#f5f5f7;--panel:#fff;--line:#e6e6eb;--text:#1d1d1f;--muted:#6e6e73;--gold:#0071e3;--accent:#0071e3}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 70% -20%,#dcecff 0,transparent 42%),#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",sans-serif;letter-spacing:-.01em}
+.glow{display:none}
+.hidden{display:none!important}
+.login-wrap{background:linear-gradient(145deg,#f5f5f7,#e9edf4)}
+.login-card{background:#ffffffed;border:1px solid #ffffff;border-radius:28px;box-shadow:0 24px 80px #1d1d1f18;backdrop-filter:blur(28px);padding:38px}
+.brand-symbol{background:linear-gradient(145deg,#22252b,#090a0d);box-shadow:0 12px 30px #0002;border-radius:22px}
+.brand-symbol span{color:#7db9ff}
+.eyebrow,.nav-label,.stat-top span,.panel-caption{color:#86868b;letter-spacing:.11em}
+h1,h2,h3,h4,b,strong{letter-spacing:-.035em}
+.muted,.subtle{color:#86868b}
+.app{background:transparent}
+.sidebar{background:#fbfbfce8;border-right:1px solid #e6e6eb;backdrop-filter:blur(28px)}
+.brand{border-color:#e6e6eb}
+.brand-symbol.mini{border-radius:13px}
+.brand small,.owner small,.sidebar-note small{color:#86868b}
+.nav{color:#515154;border-radius:11px;transition:background .18s,color .18s}
+.nav:hover{background:#eceef2;color:#1d1d1f}
+.nav.active{background:#e8f2ff;color:#0066cc;box-shadow:none}
+.nav.active span{color:#0071e3}
+.sidebar-note{background:#f1f8f3;border-color:#dceee2;color:#24834b}
+.owner{border-color:#e6e6eb}
+.avatar{background:#e8f2ff;color:#0066cc}
+.logout{color:#6e6e73}
+.main{max-width:1600px}
+header{border-color:#e6e6eb}
+header h2{font-size:28px;font-weight:700}
+.live{background:#eef8f0;color:#24834b;border-color:#dceee2}
+.icon-btn{background:#fff;border:1px solid #e5e5ea;color:#1d1d1f;border-radius:12px}
+.hero{background:linear-gradient(115deg,#101318,#252b35);border:1px solid #343943;border-radius:24px;box-shadow:0 18px 50px #11182718}
+.hero h1{font-size:clamp(34px,4vw,48px)}
+.hero h1 span{color:#9bcaff}
+.hero p{color:#c3c8d0}
+.hero .eyebrow{color:#a7b5c8}
+.gold-btn,.primary{background:#0071e3;color:#fff;border:1px solid #0071e3;border-radius:12px;box-shadow:0 5px 14px #0071e326;transition:transform .16s,background .16s,box-shadow .16s}
+.gold-btn:hover,.primary:hover{background:#0077ed;box-shadow:0 8px 20px #0071e333;transform:translateY(-1px)}
+.ghost-btn{background:#fff;border:1px solid #d2d2d7;color:#1d1d1f;border-radius:12px}
+.ghost-btn:hover{background:#f5f5f7;border-color:#b9b9c0}
+.stat,.quick-card,.component-list,.product-form,.product-preview,.draft-card,.plugin-toolbar,.plugin-card,.integration-card,.security-card,.messenger-list,.messenger-conversation,.order-detail,.order-row,.profile-details>div{background:#fff;border:1px solid #e6e6eb;border-radius:18px;box-shadow:0 4px 18px #1d1d1f08}
+.stat{padding:20px}
+.stat-top{color:#86868b}
+.stat-top b,.component-icon,.quick-card button>span,.plugin-card .picon,.integration-logo,.security-icon{color:#0071e3;background:#edf5ff;border-radius:12px}
+.stat strong{font-size:29px;color:#1d1d1f}
+.stat small,.component small,.quick-card button small,.plugin-toolbar small,.plugin-card p,.integration-copy p,.security-card p,.draft-card p,.product-preview p{color:#6e6e73}
+.component{border-color:#f0f0f2}
+.component-list{padding:4px 14px}
+.pill{background:#f0f0f2;color:#515154;border-radius:999px}
+.pill.good{background:#eaf7ee;color:#24834b}
+.pill.warn{background:#fff5e5;color:#9a6700}
+.quick-card button{border-color:#f0f0f2}
+.quick-card button:hover{background:#f8f8fa;border-radius:12px}
+.integration-card,.security-card,.plugin-card{padding:22px}
+.notice{background:#f0f6ff;border:1px solid #d9eaff;color:#526477;border-radius:14px}
+.notice b,.notice code{color:#0066cc}
+input,textarea,select{background:#fff!important;color:#1d1d1f!important;border:1px solid #d2d2d7!important;border-radius:11px!important;box-shadow:inset 0 1px 2px #00000008}
+input:focus,textarea:focus,select:focus{outline:3px solid #0071e326!important;border-color:#0071e3!important}
+.product-form label,.live-lot-form label{color:#515154}
+.product-preview{background:linear-gradient(145deg,#fff,#f8fbff)}
+.preview-meta span{background:#f0f6ff;border-color:#d9eaff;color:#0066cc}
+.draft-card{padding:20px}
+.chat-row{color:#1d1d1f}
+.chat-row:hover,.chat-row.active,.order-row:hover,.order-row.active{background:#f3f8ff;border-color:#b8d7ff}
+.chat-row-avatar,.conversation-avatar{background:#e7f1ff;color:#0066cc;border-radius:50%}
+.chat-messages{background:#f7f8fa}
+.message-bubble{background:#fff;border-color:#e5e5ea;color:#1d1d1f;border-radius:18px;box-shadow:0 2px 8px #00000008}
+.message-bubble.outgoing{background:#0071e3;color:#fff;border-color:#0071e3}
+.message-bubble.outgoing small{color:#dbeaff}
+.chat-compose{border-color:#e6e6eb;background:#fff}
+.empty-state{background:#fff;border:1px solid #e6e6eb;border-radius:18px}
+.empty-state>div{background:#edf5ff;color:#0071e3;border-radius:16px}
+.empty-state p{color:#6e6e73}
+.order-row{color:#1d1d1f}
+.order-detail-row{border-color:#f0f0f2}
+.order-detail-row span{color:#86868b}
+.install-panel{background:#f8fbff;border-color:#d9eaff;border-radius:16px}
+.install-panel input{background:#fff!important}
+.danger-btn{color:#c93434!important;border-color:#f0caca!important}
+.danger-btn:hover{background:#fff2f2!important}
+footer{border-color:#e6e6eb;color:#86868b}
+@media(max-width:700px){
+ .sidebar{background:#fbfbf2eF;border-top:1px solid #e5e5ea;box-shadow:0 -8px 30px #1d1d1f0a}
+ .nav{color:#6e6e73}
+ .nav.active{background:#eaf3ff;color:#0066cc}
+ .hero{border-radius:20px}
+ .stat{border-radius:15px}
+ .main{padding-bottom:32px}
+ .login-card{border-radius:24px;padding:27px 22px}
+}
